@@ -30,6 +30,8 @@ body{
 main{max-width:980px;margin:0 auto;display:flex;flex-direction:column;gap:12px}
 h1{font-size:1.25rem;margin:0;letter-spacing:.01em}
 .sub{margin:2px 0 0;color:var(--muted);font-size:.9rem}
+header{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
+.lang{width:auto;padding:6px 8px;min-height:36px;font-size:.9rem;flex:none}
 .now{display:flex;align-items:baseline;justify-content:space-between;gap:12px;flex-wrap:wrap}
 #target{font-size:2rem;font-weight:700;font-variant-numeric:tabular-nums;min-width:0}
 #prog{color:var(--muted);font-variant-numeric:tabular-nums}
@@ -59,8 +61,14 @@ textarea{min-height:76px;font-family:ui-monospace,Menlo,Consolas,monospace;font-
 <body>
 <main>
   <header>
-    <h1>Піаніно-тренер</h1>
-    <p class="sub">Ноти падають на клавіші. Програма чекає, поки ти зіграєш потрібну ноту.</p>
+    <div>
+      <h1 data-i18n="title">Піаніно-тренер</h1>
+      <p class="sub" data-i18n="sub">Ноти падають на клавіші. Програма чекає, поки ти зіграєш потрібну ноту.</p>
+    </div>
+    <select id="lang" class="lang" aria-label="Мова / Language">
+      <option value="uk">Українська</option>
+      <option value="en">English</option>
+    </select>
   </header>
 
   <section class="now" aria-live="polite">
@@ -68,40 +76,40 @@ textarea{min-height:76px;font-family:ui-monospace,Menlo,Consolas,monospace;font-
     <div id="prog"></div>
   </section>
 
-  <canvas id="cv" aria-label="Падаючі ноти та клавіатура"></canvas>
+  <canvas id="cv" data-i18n-aria="canvas" aria-label="Падаючі ноти та клавіатура"></canvas>
 
   <section class="row">
     <button id="micBtn" class="primary">Увімкнути мікрофон</button>
-    <button id="backBtn">‹ Назад</button>
-    <button id="skipBtn">Пропустити ›</button>
-    <button id="restartBtn">Спочатку</button>
+    <button id="backBtn" data-i18n="back">‹ Назад</button>
+    <button id="skipBtn" data-i18n="skip">Пропустити ›</button>
+    <button id="restartBtn" data-i18n="restart">Спочатку</button>
   </section>
   <div class="meter"><span id="heard">Чую: —</span><div class="bar"><i id="lvl"></i></div></div>
   <div id="msg"></div>
 
   <section class="panel">
     <div>
-      <label for="piece">Що грати</label>
+      <label for="piece" data-i18n="piece">Що грати</label>
       <select id="piece">
-        <option value="ode">Ода радості (початок)</option>
-        <option value="scale">Гама До мажор</option>
-        <option value="text">Свої ноти (текстом)</option>
-        <option value="midi">MIDI-файл</option>
+        <option value="ode" data-i18n="ode">Ода радості (початок)</option>
+        <option value="scale" data-i18n="scale">Гама До мажор</option>
+        <option value="text" data-i18n="ownText">Свої ноти (текстом)</option>
+        <option value="midi" data-i18n="midiOpt">MIDI-файл</option>
       </select>
     </div>
     <div id="textPanel" hidden>
-      <label for="notesText">Ноти через пробіл: C4 E4 G4. Акорд через +: C4+E4+G4. Тривалість після /: E4/2. Пауза: R/1.</label>
+      <label for="notesText" data-i18n="notesHelp">Ноти через пробіл: C4 E4 G4. Акорд через +: C4+E4+G4. Тривалість після /: E4/2. Пауза: R/1.</label>
       <textarea id="notesText" spellcheck="false">E4 E4 F4 G4 G4 F4 E4 D4 C4 C4 D4 E4 E4/1.5 D4/.5 D4/2</textarea>
-      <div class="row"><button id="applyText">Застосувати</button></div>
+      <div class="row"><button id="applyText" data-i18n="apply">Застосувати</button></div>
     </div>
     <div id="midiPanel" hidden>
-      <label for="midiFile">Файл .mid для фортепіано</label>
+      <label for="midiFile" data-i18n="midiFile">Файл .mid для фортепіано</label>
       <input id="midiFile" type="file" accept=".mid,.midi,audio/midi,audio/x-midi">
       <div id="tracks" class="tracks"></div>
     </div>
   </section>
 
-  <p class="hint">Грай із динаміків піаніно, телефон постав поруч із ним. Мікрофон шукає потрібну ноту за звуком, тому дуже низькі ноти (нижче C3) і швидкі акорди він може пропускати. Тоді тисни «Пропустити».
+  <p class="hint" data-i18n="hint">Грай із динаміків піаніно, телефон постав поруч із ним. Мікрофон шукає потрібну ноту за звуком, тому дуже низькі ноти (нижче C3) і швидкі акорди він може пропускати. Тоді тисни «Пропустити».
   Без мікрофона можна торкатися клавіш на екрані, щоб перевірити, як усе працює.</p>
 </main>
 
@@ -161,6 +169,63 @@ function dominant(db, sr, fftSize){
 }
 // ==DETECT-END==
 
+/* ---------- Language ---------- */
+const STR = {
+  uk: {
+    title: 'Піаніно-тренер',
+    sub: 'Ноти падають на клавіші. Програма чекає, поки ти зіграєш потрібну ноту.',
+    canvas: 'Падаючі ноти та клавіатура',
+    mic: 'Увімкнути мікрофон', micOn: 'Мікрофон увімкнено',
+    back: '‹ Назад', skip: 'Пропустити ›', restart: 'Спочатку',
+    heard: 'Чую: {0}',
+    piece: 'Що грати', ode: 'Ода радості (початок)', scale: 'Гама До мажор', ownText: 'Свої ноти (текстом)', midiOpt: 'MIDI-файл',
+    notesHelp: 'Ноти через пробіл: C4 E4 G4. Акорд через +: C4+E4+G4. Тривалість після /: E4/2. Пауза: R/1.',
+    apply: 'Застосувати', midiFile: 'Файл .mid для фортепіано',
+    hint: 'Грай із динаміків піаніно, телефон постав поруч із ним. Мікрофон шукає потрібну ноту за звуком, тому дуже низькі ноти (нижче C3) і швидкі акорди він може пропускати. Тоді тисни «Пропустити». Без мікрофона можна торкатися клавіш на екрані, щоб перевірити, як усе працює.',
+    play: 'Зіграй: {0}', step: 'Крок {0} з {1}', done: 'Готово!', of: '{0} з {1}',
+    badDur: 'Не розумію тривалість: {0}', badNote: 'Не розумію ноту: {0}', noNotes: 'Немає нот',
+    notMidi: 'Це не MIDI-файл', smpte: 'Цей тип часу в MIDI не підтримується', broken: 'Пошкоджений MIDI-файл',
+    track: 'Доріжка {0}', trackNotes: '{0} ({1} нот)', fileNoNotes: 'У файлі немає нот',
+    pickTrack: 'Познач хоча б одну доріжку.', tracksEmpty: 'У цих доріжках немає нот.',
+    tooMany: 'Нот дуже багато ({0}). Краще вибрати одну руку.',
+    noMicApi: 'Цей спосіб відкриття сторінки не дає доступу до мікрофона. Відкрий файл у браузері Chrome.',
+    listening: 'Слухаю. Зіграй позначену ноту.',
+    micBlocked: 'Мікрофон заблоковано. Дозволь доступ у браузері (значок біля адреси) і натисни кнопку ще раз.',
+    micFail: 'Не вдалося увімкнути мікрофон: {0}',
+    tryTap: 'Тапни по клавішах на екрані, щоб випробувати без мікрофона.'
+  },
+  en: {
+    title: 'Piano Trainer',
+    sub: 'Notes fall onto the keys. The app waits until you play the right note.',
+    canvas: 'Falling notes and keyboard',
+    mic: 'Turn on microphone', micOn: 'Microphone is on',
+    back: '‹ Back', skip: 'Skip ›', restart: 'Start over',
+    heard: 'Hearing: {0}',
+    piece: 'What to play', ode: 'Ode to Joy (opening)', scale: 'C major scale', ownText: 'My own notes (as text)', midiOpt: 'MIDI file',
+    notesHelp: 'Notes separated by spaces: C4 E4 G4. Chord with +: C4+E4+G4. Length after /: E4/2. Rest: R/1.',
+    apply: 'Apply', midiFile: 'Piano .mid file',
+    hint: 'Play through the piano speakers and put your phone next to it. The microphone recognises notes by sound, so it may miss very low notes (below C3) and fast chords. In that case, press “Skip”. Without a microphone, you can tap the on-screen keys to see how it works.',
+    play: 'Play: {0}', step: 'Step {0} of {1}', done: 'Done!', of: '{0} of {1}',
+    badDur: 'Can’t read the length: {0}', badNote: 'Can’t read the note: {0}', noNotes: 'No notes',
+    notMidi: 'This is not a MIDI file', smpte: 'This MIDI timing format is not supported', broken: 'The MIDI file is damaged',
+    track: 'Track {0}', trackNotes: '{0} ({1} notes)', fileNoNotes: 'The file has no notes',
+    pickTrack: 'Select at least one track.', tracksEmpty: 'These tracks have no notes.',
+    tooMany: 'That’s a lot of notes ({0}). Try picking one hand.',
+    noMicApi: 'Opened this way, the page can’t use the microphone. Open it in Chrome.',
+    listening: 'Listening. Play the highlighted note.',
+    micBlocked: 'The microphone is blocked. Allow access in the browser (icon next to the address) and press the button again.',
+    micFail: 'Couldn’t turn on the microphone: {0}',
+    tryTap: 'Tap the on-screen keys to try it without a microphone.'
+  }
+};
+function pickLang(){
+  try { const v = localStorage.getItem('piano-lang'); if (STR[v]) return v; } catch (e){}
+  return /^(uk|ru)/i.test(navigator.language || '') ? 'uk' : 'en';
+}
+let lang = pickLang();
+function t(key, ...a){ return (STR[lang][key] ?? STR.uk[key] ?? key).replace(/\{(\d)\}/g, (_, i) => a[i]); }
+function fail(key, ...a){ const e = new Error(t(key, ...a)); e.key = key; e.args = a; return e; }
+
 /* ---------- Pieces ---------- */
 function parseNote(tok){
   const m = /^([A-Ga-g])([#b]?)(-?\d)$/.exec(tok);
@@ -172,14 +237,14 @@ function parseText(text){
   const steps = []; let beat = 0;
   for (const tok of text.trim().split(/\s+/).filter(Boolean)){
     const parts = tok.split('/'); const dur = parts[1] ? parseFloat(parts[1]) : 1;
-    if (!(dur > 0)) throw new Error('Не розумію тривалість: ' + tok);
+    if (!(dur > 0)) throw fail('badDur', tok);
     if (parts[0].toUpperCase() === 'R'){ beat += dur; continue; }
     const notes = parts[0].split('+').map(parseNote);
-    if (notes.some(n => n == null || n < 21 || n > 108)) throw new Error('Не розумію ноту: ' + tok);
+    if (notes.some(n => n == null || n < 21 || n > 108)) throw fail('badNote', tok);
     steps.push({ beat, dur, notes: [...new Set(notes)].sort((x, y) => x - y) });
     beat += dur;
   }
-  if (!steps.length) throw new Error('Немає нот');
+  if (!steps.length) throw fail('noNotes');
   return steps;
 }
 const PRESETS = {
@@ -192,14 +257,14 @@ function parseMidi(buf){
   const dv = new DataView(buf); let p = 0;
   const str = n => { let s = ''; for (let i = 0; i < n; i++) s += String.fromCharCode(dv.getUint8(p++)); return s; };
   const vlq = () => { let v = 0, b; do { b = dv.getUint8(p++); v = (v << 7) | (b & 127); } while (b & 128); return v; };
-  if (str(4) !== 'MThd') throw new Error('Це не MIDI-файл');
+  if (str(4) !== 'MThd') throw fail('notMidi');
   p += 4; p += 2;
   const ntr = dv.getUint16(p); p += 2;
   const div = dv.getUint16(p); p += 2;
-  if (div & 0x8000) throw new Error('Цей тип часу в MIDI не підтримується');
+  if (div & 0x8000) throw fail('smpte');
   const tracks = [];
   for (let t = 0; t < ntr; t++){
-    if (str(4) !== 'MTrk') throw new Error('Пошкоджений MIDI-файл');
+    if (str(4) !== 'MTrk') throw fail('broken');
     const len = dv.getUint32(p); p += 4;
     const end = p + len; let tick = 0, run = 0, name = '';
     const open = {}, notes = [];
@@ -225,7 +290,7 @@ function parseMidi(buf){
       }
     }
     p = end;
-    if (notes.length) tracks.push({ name: name || ('Доріжка ' + (tracks.length + 1)), notes });
+    if (notes.length) tracks.push({ name, notes });
   }
   return { div, tracks };
 }
@@ -244,16 +309,19 @@ function stepsFromTracks(div, tracks){
 const $ = id => document.getElementById(id);
 let steps = parseText(PRESETS.ode), idx = 0, offset = 0;
 let midiData = null;
-let ctx = null, an = null, buf = null;
+let ctx = null, an = null, buf = null, micOn = false;
 const hist = {}, hitAt = {}, simAt = {};
 let lastAdv = 0, flashAt = 0, heardMidi = null;
 
-function setMsg(t, err){ $('msg').textContent = t || ''; $('msg').className = err ? 'err' : ''; }
+let msgState = null;
+function showMsg(){ const m = msgState; $('msg').textContent = m ? (m.key ? t(m.key, ...m.args) : m.text) : ''; $('msg').className = m && m.err ? 'err' : ''; }
+function setMsg(key, err, ...args){ msgState = key ? { key, args, err } : null; showMsg(); }
+function setError(e){ msgState = e && e.key ? { key: e.key, args: e.args, err: true } : { text: String(e && e.message || e), err: true }; showMsg(); }
 function stepLabel(s){ return s.notes.map(midiName).join(' + '); }
 function updateUI(){
-  if (idx >= steps.length){ $('target').textContent = 'Готово!'; $('prog').textContent = steps.length + ' з ' + steps.length; return; }
-  $('target').textContent = 'Зіграй: ' + stepLabel(steps[idx]);
-  $('prog').textContent = 'Крок ' + (idx + 1) + ' з ' + steps.length;
+  if (idx >= steps.length){ $('target').textContent = t('done'); $('prog').textContent = t('of', steps.length, steps.length); return; }
+  $('target').textContent = t('play', stepLabel(steps[idx]));
+  $('prog').textContent = t('step', idx + 1, steps.length);
 }
 function setSteps(s){
   steps = s; idx = 0; offset = steps[0].beat;
@@ -294,7 +362,7 @@ function analyse(){
   const sr = ctx.sampleRate, fs = an.fftSize;
   const d = dominant(buf, sr, fs);
   heardMidi = d ? d.midi : null;
-  $('heard').textContent = 'Чую: ' + (d ? midiName(d.midi) : '—');
+  $('heard').textContent = t('heard', d ? midiName(d.midi) : '—');
   $('lvl').style.width = d ? Math.max(0, Math.min(100, (d.db + 100) / 70 * 100)) + '%' : '0%';
   const step = steps[idx], set = new Set(step.notes);
   const prev = idx > 0 ? new Set(steps[idx - 1].notes) : new Set();
@@ -316,7 +384,7 @@ function checkStep(){
 /* ---------- Microphone ---------- */
 async function startMic(){
   if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia){
-    setMsg('Цей спосіб відкриття сторінки не дає доступу до мікрофона. Відкрий файл у браузері Chrome.', true); return;
+    setMsg('noMicApi', true); return;
   }
   try {
     const stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false } });
@@ -325,11 +393,11 @@ async function startMic(){
     const src = ctx.createMediaStreamSource(stream);
     an = ctx.createAnalyser(); an.fftSize = 8192; an.smoothingTimeConstant = 0; an.minDecibels = -120; an.maxDecibels = 0;
     src.connect(an); buf = new Float32Array(an.frequencyBinCount);
-    $('micBtn').textContent = 'Мікрофон увімкнено'; $('micBtn').disabled = true;
-    setMsg('Слухаю. Зіграй позначену ноту.');
+    micOn = true; $('micBtn').textContent = t('micOn'); $('micBtn').disabled = true;
+    setMsg('listening');
   } catch (e){
     const denied = e && (e.name === 'NotAllowedError' || e.name === 'SecurityError');
-    setMsg(denied ? 'Мікрофон заблоковано. Дозволь доступ у браузері (значок біля адреси) і натисни кнопку ще раз.' : 'Не вдалося увімкнути мікрофон: ' + (e && e.message || e), true);
+    if (denied) setMsg('micBlocked', true); else setMsg('micFail', true, e && e.message || e);
   }
 }
 
@@ -445,36 +513,58 @@ $('piece').addEventListener('change', () => {
   if (PRESETS[v]) loadSteps(parseText(PRESETS[v]));
 });
 $('applyText').addEventListener('click', () => {
-  try { loadSteps(parseText($('notesText').value)); } catch (e){ setMsg(e.message, true); }
+  try { loadSteps(parseText($('notesText').value)); } catch (e){ setError(e); }
 });
 function rebuildFromTracks(){
   const picked = [...document.querySelectorAll('#tracks input:checked')].map(i => midiData.tracks[+i.value]);
-  if (!picked.length){ setMsg('Познач хоча б одну доріжку.', true); return; }
+  if (!picked.length){ setMsg('pickTrack', true); return; }
   const s = stepsFromTracks(midiData.div, picked);
-  if (!s.length){ setMsg('У цих доріжках немає нот.', true); return; }
+  if (!s.length){ setMsg('tracksEmpty', true); return; }
   loadSteps(s);
-  if (s.length > 800) setMsg('Нот дуже багато (' + s.length + '). Краще вибрати одну руку.', true);
+  if (s.length > 800) setMsg('tooMany', true, s.length);
 }
 $('midiFile').addEventListener('change', async e => {
   const f = e.target.files[0]; if (!f) return;
   try {
     midiData = parseMidi(await f.arrayBuffer());
-    if (!midiData.tracks.length) throw new Error('У файлі немає нот');
-    const box = $('tracks'); box.textContent = '';
-    midiData.tracks.forEach((t, i) => {
-      const lab = document.createElement('label'), cb = document.createElement('input');
-      cb.type = 'checkbox'; cb.value = i; cb.checked = midiData.tracks.length === 1 || i === 0;
-      cb.addEventListener('change', rebuildFromTracks);
-      lab.append(cb, document.createTextNode(t.name + ' (' + t.notes.length + ' нот)'));
-      box.append(lab);
-    });
+    if (!midiData.tracks.length) throw fail('fileNoNotes');
+    renderTracks(midiData.tracks.map((tr, i) => midiData.tracks.length === 1 || i === 0));
     rebuildFromTracks();
-  } catch (err){ setMsg(err.message, true); }
+  } catch (err){ setError(err); }
+});
+
+function renderTracks(checked){
+  const box = $('tracks'); box.textContent = '';
+  midiData.tracks.forEach((tr, i) => {
+    const lab = document.createElement('label'), cb = document.createElement('input');
+    cb.type = 'checkbox'; cb.value = i; cb.checked = checked[i];
+    cb.addEventListener('change', rebuildFromTracks);
+    lab.append(cb, document.createTextNode(t('trackNotes', tr.name || t('track', i + 1), tr.notes.length)));
+    box.append(lab);
+  });
+}
+
+/* ---------- Language switch ---------- */
+function applyLang(){
+  document.documentElement.lang = lang;
+  document.title = t('title');
+  $('lang').value = lang;
+  for (const el of document.querySelectorAll('[data-i18n]')) el.textContent = t(el.dataset.i18n);
+  for (const el of document.querySelectorAll('[data-i18n-aria]')) el.setAttribute('aria-label', t(el.dataset.i18nAria));
+  $('micBtn').textContent = t(micOn ? 'micOn' : 'mic');
+  $('heard').textContent = t('heard', heardMidi != null && an ? midiName(heardMidi) : '—');
+  if (midiData) renderTracks([...document.querySelectorAll('#tracks input')].map(i => i.checked));
+  updateUI(); showMsg();
+}
+$('lang').addEventListener('change', () => {
+  lang = $('lang').value;
+  try { localStorage.setItem('piano-lang', lang); } catch (e){}
+  applyLang();
 });
 
 /* ---------- Boot ---------- */
-resize(); updateUI(); offset = steps[0].beat;
-setMsg('Тапни по клавішах на екрані, щоб випробувати без мікрофона.');
+resize(); applyLang(); offset = steps[0].beat;
+setMsg('tryTap');
 setInterval(() => { analyse(); checkStep(); }, 50);
 requestAnimationFrame(draw);
 </script>

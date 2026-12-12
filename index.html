@@ -345,6 +345,7 @@ function advance(){
     for (const m of steps[idx].notes) if (!prev.has(m)) hist[m] = [];
   }
   for (const k in hitAt) delete hitAt[k];
+  for (const k in simAt) delete simAt[k]; // one tap = one step, even when the next note is the same
   updateUI();
 }
 function noteOk(m, prevSet){
